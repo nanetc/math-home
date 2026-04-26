@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Adventure</title>
+  <style>
+    :root {
+      --sky: #f3f7ff;
+      --cloud: #ffffff;
+      --purple: #7d4bd8;
+      --teal: #18a7a2;
+      --amber: #f4ac3f;
+      --green: #30a85f;
+      --ink: #2e2f45;
+      --muted: #57607a;
+      --card-shadow: 0 16px 30px rgba(55, 43, 97, 0.16);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(125, 75, 216, 0.2), transparent 28%),
+        radial-gradient(circle at 87% 12%, rgba(24, 167, 162, 0.22), transparent 26%),
+        radial-gradient(circle at 20% 88%, rgba(48, 168, 95, 0.18), transparent 22%),
+        radial-gradient(circle at 84% 82%, rgba(244, 172, 63, 0.18), transparent 25%),
+        linear-gradient(140deg, #f7ecff, var(--sky) 45%, #fff9e6);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .app {
+      width: min(1080px, 100%);
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid rgba(125, 75, 216, 0.2);
+      border-radius: 28px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: clamp(22px, 4vw, 36px) clamp(18px, 4vw, 34px);
+      background:
+        linear-gradient(120deg, rgba(125, 75, 216, 0.24), rgba(24, 167, 162, 0.2), rgba(244, 172, 63, 0.2));
+      border-bottom: 2px dashed rgba(56, 43, 87, 0.24);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: 0.4px;
+    }
+
+    .tagline {
+      margin: 10px 0 0;
+      font-size: clamp(1rem, 2.2vw, 1.22rem);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: clamp(18px, 3vw, 28px);
+    }
+
+    .card {
+      display: grid;
+      gap: 10px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: var(--cloud);
+      border: 2px solid rgba(125, 75, 216, 0.16);
+      box-shadow: 0 10px 22px rgba(49, 42, 76, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: floatIn 0.45s ease both;
+    }
+
+    .card:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 28px rgba(49, 42, 76, 0.16);
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .icon-wrap {
+      width: 94px;
+      height: 94px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(125, 75, 216, 0.14), rgba(24, 167, 162, 0.14));
+      border: 2px solid rgba(125, 75, 216, 0.2);
+    }
+
+    .card h2 {
+      margin: 2px 0 0;
+      font-size: clamp(1.5rem, 3.2vw, 2rem);
+      line-height: 1.1;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .go {
+      margin-top: 4px;
+      justify-self: start;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fff;
+      background: linear-gradient(120deg, var(--purple), #9b63f2);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      min-width: 132px;
+      text-align: center;
+      box-shadow: 0 8px 16px rgba(85, 53, 160, 0.22);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .go.alt {
+      background: linear-gradient(120deg, var(--teal), #31bdb8);
+      box-shadow: 0 8px 16px rgba(21, 114, 109, 0.2);
+    }
+
+    .go:hover,
+    .go:focus-visible {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      outline: none;
+    }
+
+    footer {
+      padding: 0 24px 22px;
+      color: #685f7f;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .icon-wrap {
+        width: 84px;
+        height: 84px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1 class="title">Math Adventure</h1>
+      <p class="tagline">Pick a topic and start exploring!</p>
+    </section>
+
+    <section class="cards" aria-label="Math topics">
+      <article class="card">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg width="74" height="74" viewBox="0 0 120 120" role="img" aria-label="Fractions icon">
+            <circle cx="60" cy="60" r="48" fill="#ffe8a8" stroke="#f4ac3f" stroke-width="6" />
+            <path d="M60 60 L60 12 A48 48 0 0 1 101.6 36 Z" fill="#ffb86d" />
+            <path d="M60 60 L101.6 36 A48 48 0 0 1 108 60 Z" fill="#ff7d7d" />
+            <path d="M60 60 L108 60 A48 48 0 0 1 84 101.6 Z" fill="#8fe3b9" />
+            <path d="M60 60 L84 101.6 A48 48 0 0 1 36 101.6 Z" fill="#93b9ff" />
+            <path d="M60 60 L36 101.6 A48 48 0 0 1 12 60 Z" fill="#cab4ff" />
+            <path d="M60 60 L12 60 A48 48 0 0 1 60 12 Z" fill="#ffe08a" />
+            <circle cx="60" cy="60" r="5" fill="#7d4bd8" />
+          </svg>
+        </div>
+        <h2>Fractions</h2>
+        <p>Share pizza, explore number lines, collect mangoes.</p>
+        <a class="go" href="./fractions/">Let's go!</a>
+      </article>
+
+      <article class="card">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg width="74" height="74" viewBox="0 0 120 120" role="img" aria-label="Division icon">
+            <rect x="16" y="16" width="88" height="88" rx="20" fill="#dff8ff" stroke="#18a7a2" stroke-width="6" />
+            <circle cx="60" cy="34" r="8" fill="#7d4bd8" />
+            <rect x="34" y="54" width="52" height="10" rx="5" fill="#f4ac3f" />
+            <circle cx="60" cy="84" r="8" fill="#30a85f" />
+            <circle cx="32" cy="84" r="6" fill="#ff987a" />
+            <circle cx="88" cy="84" r="6" fill="#ff987a" />
+          </svg>
+        </div>
+        <h2>Division</h2>
+        <p>Learn sharing, sort operations, and solve story puzzles.</p>
+        <a class="go alt" href="./division/">Let's go!</a>
+      </article>
+    </section>
+
+    <footer>More topics coming soon</footer>
+  </main>
+</body>
+</html>

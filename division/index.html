@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 4 Division Learning Simulator</title>
+  <style>
+    :root {
+      --bg1: #f8f4ff;
+      --bg2: #ebfffb;
+      --bg3: #fff6df;
+      --ink: #2b2b3a;
+      --card: #ffffff;
+      --purple: #7d4bd8;
+      --teal: #14a7a0;
+      --green: #2ca85f;
+      --amber: #f2a93b;
+      --add: #2ca85f;
+      --sub: #d84f58;
+      --mul: #5a89ff;
+      --div: #7d4bd8;
+      --shadow: 0 10px 24px rgba(44, 37, 74, 0.14);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(125, 75, 216, 0.2), transparent 24%),
+        radial-gradient(circle at 92% 14%, rgba(20, 167, 160, 0.2), transparent 24%),
+        radial-gradient(circle at 28% 90%, rgba(242, 169, 59, 0.2), transparent 22%),
+        linear-gradient(145deg, var(--bg1), var(--bg2) 48%, var(--bg3));
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 125px;
+    }
+
+    .app {
+      width: min(1020px, 100%);
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid rgba(125, 75, 216, 0.2);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(90deg, rgba(125, 75, 216, 0.28), rgba(20, 167, 160, 0.24));
+      border-bottom: 2px dashed rgba(50, 39, 74, 0.2);
+      padding: 16px 16px 10px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      letter-spacing: 0.4px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 1rem;
+      color: rgba(43, 43, 58, 0.8);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 14px;
+      min-height: 48px;
+      padding: 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #233;
+      background: #eff1ff;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tab:hover,
+    .tab:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(50, 43, 79, 0.14);
+      outline: none;
+    }
+
+    .tab.active {
+      color: white;
+      background: linear-gradient(135deg, var(--purple), #9565e8);
+    }
+
+    .panel {
+      display: none;
+      padding: 16px;
+      animation: panelIn 0.28s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 2px solid rgba(125, 75, 216, 0.16);
+      box-shadow: 0 8px 18px rgba(56, 45, 88, 0.12);
+      padding: 14px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin-top: 0;
+    }
+
+    .big-line {
+      font-size: clamp(1.8rem, 3.8vw, 2.4rem);
+      font-weight: 900;
+      margin: 6px 0 10px;
+      min-height: 52px;
+    }
+
+    .control-group {
+      margin: 10px 0;
+    }
+
+    .control-group label {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border-radius: 999px;
+      background: #fff7db;
+      border: 1px solid rgba(242, 169, 59, 0.45);
+      padding: 4px 10px;
+      font-weight: 800;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+      min-height: 38px;
+      cursor: pointer;
+    }
+
+    .term-purple { color: var(--purple); }
+    .term-teal { color: var(--teal); }
+    .term-green { color: var(--green); }
+    .term-amber { color: var(--amber); }
+
+    .sharing-zone {
+      display: grid;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .group-box {
+      background: #f8f7ff;
+      border: 2px solid rgba(125, 75, 216, 0.2);
+      border-radius: 14px;
+      min-height: 100px;
+      padding: 8px;
+      transition: transform 0.24s ease;
+    }
+
+    .group-box:hover {
+      transform: translateY(-2px);
+    }
+
+    .group-label {
+      font-weight: 800;
+      color: #4f3c8a;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 56px;
+    }
+
+    .token {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      animation: popIn 0.24s ease;
+    }
+
+    .token.leftover {
+      background: #ffe6bf;
+      border-color: rgba(242, 169, 59, 0.5);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.6);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .leftover-box {
+      border: 2px dashed rgba(242, 169, 59, 0.6);
+      border-radius: 14px;
+      background: #fff7e7;
+      padding: 8px;
+    }
+
+    .equation {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #f7fbff;
+      border: 2px solid rgba(20, 167, 160, 0.16);
+      font-size: clamp(1.5rem, 3.4vw, 2rem);
+      font-weight: 900;
+    }
+
+    .legend {
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.95rem;
+    }
+
+    .say {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #eef9ff;
+      border-left: 5px solid var(--teal);
+      font-size: 1rem;
+    }
+
+    .sort-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .score {
+      background: #f2f7ff;
+      border: 2px solid rgba(90, 137, 255, 0.3);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .problem-card-wrap {
+      perspective: 800px;
+    }
+
+    .problem-card {
+      background: #fff;
+      border: 2px solid rgba(125, 75, 216, 0.16);
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 180px;
+      transition: transform 0.4s ease, background-color 0.3s ease;
+      transform-style: preserve-3d;
+    }
+
+    .problem-card.correct {
+      background: #e7faee;
+      border-color: rgba(44, 168, 95, 0.5);
+      transform: rotateY(8deg);
+    }
+
+    .problem-card.wrong {
+      background: #ffe8eb;
+      border-color: rgba(216, 79, 88, 0.55);
+      animation: shake 0.38s ease;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+      100% { transform: translateX(0); }
+    }
+
+    .problem-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+
+    .op-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .op-btn {
+      border: 0;
+      border-radius: 12px;
+      min-height: 48px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .op-btn:hover,
+    .op-btn:focus-visible,
+    .main-btn:hover,
+    .main-btn:focus-visible,
+    .nav-btn:hover,
+    .nav-btn:focus-visible {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      outline: none;
+    }
+
+    .op-add { background: var(--add); }
+    .op-sub { background: var(--sub); }
+    .op-mul { background: var(--mul); }
+    .op-div { background: var(--div); }
+
+    .feedback {
+      min-height: 1.8em;
+      margin-top: 10px;
+      font-weight: 800;
+    }
+
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: var(--sub); }
+
+    .main-btn,
+    .nav-btn {
+      border: 0;
+      border-radius: 12px;
+      min-height: 48px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      padding: 10px 14px;
+      background: linear-gradient(120deg, var(--teal), #2fbcb5);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .nav-btn.secondary {
+      background: linear-gradient(120deg, #8f95b2, #a5abc8);
+    }
+
+    .summary {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f4f9ff;
+      border: 2px solid rgba(90, 137, 255, 0.25);
+      font-size: 1.05rem;
+      display: none;
+    }
+
+    .summary.show { display: block; }
+
+    .stars {
+      font-size: 1.7rem;
+      letter-spacing: 3px;
+    }
+
+    .equation-build {
+      font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+      font-weight: 900;
+      color: #4f3c8a;
+      min-height: 56px;
+      margin-bottom: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .step {
+      border: 2px solid rgba(20, 167, 160, 0.25);
+      border-radius: 14px;
+      background: #f4fffd;
+      padding: 10px;
+      margin-bottom: 8px;
+      opacity: 0.35;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .step.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .step.done {
+      border-color: rgba(44, 168, 95, 0.45);
+      background: #ebfced;
+    }
+
+    .step-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .step input,
+    .workshop-grid input,
+    .workshop-grid select {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 2px solid rgba(125, 75, 216, 0.2);
+      padding: 6px 10px;
+      font-size: 1rem;
+      width: 130px;
+    }
+
+    .mark {
+      font-size: 1.4rem;
+      font-weight: 900;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .mark.good { color: var(--green); }
+    .mark.bad { color: var(--sub); }
+
+    .gentle {
+      min-height: 1.4em;
+      font-weight: 700;
+      color: #5c5178;
+      margin-top: 4px;
+    }
+
+    .streak {
+      margin-top: 8px;
+      background: #fff8de;
+      border: 2px solid rgba(242, 169, 59, 0.45);
+      border-radius: 12px;
+      padding: 8px;
+      font-weight: 800;
+    }
+
+    .workshop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .workshop-block {
+      background: #f8f8ff;
+      border: 2px solid rgba(125, 75, 216, 0.16);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .workshop-block label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .workshop-problem {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .workshop-nav {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .journal {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      border-top: 3px solid rgba(125, 75, 216, 0.35);
+      background: linear-gradient(120deg, rgba(248, 244, 255, 0.97), rgba(235, 255, 251, 0.97));
+      box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.08);
+      padding: 8px 12px;
+    }
+
+    .journal-list {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    .journal-list li {
+      background: #fff;
+      border: 1px solid rgba(125, 75, 216, 0.28);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.92rem;
+    }
+
+    .back-home {
+      display: inline-block;
+      margin: 14px 0 0 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(125, 75, 216, 0.25);
+      background: #ffffff;
+      color: #4f3c8a;
+      text-decoration: none;
+      font-weight: 800;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .back-home:hover,
+    .back-home:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(60, 50, 90, 0.14);
+      outline: none;
+    }
+
+    @media (max-width: 920px) {
+      .tabs {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .workshop-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .op-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Division simulator for Grade 4">
+    <a class="back-home" href="../index.html">&larr; Back to home</a>
+    <header class="header">
+      <h1 class="title">Division Discovery Studio</h1>
+      <p class="subtitle">Learn division with sharing, sorting, guided steps, and real word problems.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Learning modes">
+      <button class="tab active" data-tab="share">What is division?</button>
+      <button class="tab" data-tab="sort">Division vs. the others</button>
+      <button class="tab" data-tab="lab">Division Lab</button>
+      <button class="tab" data-tab="workshop">Word Problem Workshop</button>
+    </nav>
+
+    <section class="panel active" id="panel-share">
+      <div class="layout">
+        <div class="card">
+          <h2>Visual sharing</h2>
+          <div class="sharing-zone">
+            <div class="groups-grid" id="groupsGrid"></div>
+            <div class="leftover-box" id="leftoverBox" style="display: none;">
+              <strong class="term-amber">Leftover objects</strong>
+              <div class="tokens" id="leftoverTokens"></div>
+            </div>
+          </div>
+          <div class="equation" id="shareEquation"></div>
+          <div class="legend" id="shareLegend"></div>
+          <div class="say" id="sayAloud"></div>
+        </div>
+        <aside class="card">
+          <div class="control-group">
+            <label for="totalSlider">Total objects (Dividend)</label>
+            <input id="totalSlider" type="range" min="2" max="30" value="12" />
+            <div class="row">
+              <span>Total:</span>
+              <span class="pill" id="totalValue">12</span>
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="groupsSlider">Number of groups (Divisor)</label>
+            <input id="groupsSlider" type="range" min="1" max="10" value="4" />
+            <div class="row">
+              <span>Groups:</span>
+              <span class="pill" id="groupsValue">4</span>
+            </div>
+          </div>
+          <p>Try moving sliders. Watch how apples are shared into equal groups.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-sort">
+      <div class="card">
+        <div class="sort-head">
+          <h2 style="margin: 0;">Operation Sorter</h2>
+          <div class="score" id="sortScore">Score: 0 / 10</div>
+        </div>
+        <div class="problem-card-wrap">
+          <div class="problem-card" id="problemCard">
+            <p class="problem-text" id="problemText"></p>
+            <div class="op-buttons">
+              <button class="op-btn op-div" data-op="division">÷ Division</button>
+              <button class="op-btn op-mul" data-op="multiplication">× Multiplication</button>
+              <button class="op-btn op-add" data-op="addition">+ Addition</button>
+              <button class="op-btn op-sub" data-op="subtraction">− Subtraction</button>
+            </div>
+            <p class="feedback" id="sortFeedback"></p>
+            <button class="main-btn" id="nextProblemBtn" style="display:none; margin-top: 8px;">Next problem</button>
+          </div>
+        </div>
+        <div class="summary" id="sortSummary"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-lab">
+      <div class="layout">
+        <div class="card">
+          <h2>Guided long-division scaffold</h2>
+          <div class="equation-build" id="labEquationBuild">_ ÷ _ = _ R _</div>
+          <div class="step active" id="step1">
+            <div><strong>Step 1:</strong> How many times does <span id="s1Divisor"></span> go into <span id="s1Dividend"></span>?</div>
+            <div class="step-row">
+              <input type="number" id="s1Input" inputmode="numeric" />
+              <button class="main-btn" id="s1Check">Check</button>
+              <span class="mark" id="s1Mark"></span>
+            </div>
+            <div class="gentle" id="s1Hint"></div>
+          </div>
+          <div class="step" id="step2">
+            <div><strong>Step 2:</strong> Multiply: <span id="s2Q"></span> × <span id="s2D"></span> = ?</div>
+            <div class="step-row">
+              <input type="number" id="s2Input" inputmode="numeric" />
+              <button class="main-btn" id="s2Check">Check</button>
+              <span class="mark" id="s2Mark"></span>
+            </div>
+            <div class="gentle" id="s2Hint"></div>
+          </div>
+          <div class="step" id="step3">
+            <div><strong>Step 3:</strong> Subtract: <span id="s3Dividend"></span> − <span id="s3Product"></span> = ?</div>
+            <div class="step-row">
+              <input type="number" id="s3Input" inputmode="numeric" />
+              <button class="main-btn" id="s3Check">Check</button>
+              <span class="mark" id="s3Mark"></span>
+            </div>
+            <div class="gentle" id="s3Hint"></div>
+          </div>
+          <p class="feedback" id="labFeedback"></p>
+          <div class="streak" id="labStreak">Current streak: 0 correct in a row</div>
+        </div>
+        <aside class="card">
+          <div class="control-group">
+            <label for="labDividend">Dividend (2 to 99)</label>
+            <input id="labDividend" type="number" min="2" max="99" value="48" />
+          </div>
+          <div class="control-group">
+            <label for="labDivisor">Divisor (1 to 9)</label>
+            <input id="labDivisor" type="number" min="1" max="9" value="6" />
+          </div>
+          <div class="row">
+            <button class="main-btn" id="startLabBtn">Start this problem</button>
+            <button class="main-btn" id="randomLabBtn">Give me one!</button>
+          </div>
+          <p style="margin-top: 8px;">You will solve quotient, product, and remainder one step at a time.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-workshop">
+      <div class="card">
+        <h2>Open challenge</h2>
+        <p class="workshop-problem" id="workshopProblem"></p>
+
+        <div class="workshop-grid">
+          <div class="workshop-block">
+            <label for="wDividend">Dividend</label>
+            <input id="wDividend" type="number" inputmode="numeric" />
+          </div>
+          <div class="workshop-block">
+            <label for="wDivisor">Divisor</label>
+            <input id="wDivisor" type="number" inputmode="numeric" />
+          </div>
+          <div class="workshop-block">
+            <label for="wQuotient">Quotient</label>
+            <input id="wQuotient" type="number" inputmode="numeric" />
+          </div>
+          <div class="workshop-block">
+            <label for="wRemainder">Remainder</label>
+            <input id="wRemainder" type="number" inputmode="numeric" />
+          </div>
+          <div class="workshop-block">
+            <label for="wQMeaning">What does quotient mean here?</label>
+            <select id="wQMeaning"></select>
+          </div>
+          <div class="workshop-block">
+            <label for="wRMeaning">What does remainder mean here?</label>
+            <select id="wRMeaning"></select>
+          </div>
+        </div>
+
+        <div class="workshop-nav">
+          <button class="nav-btn secondary" id="prevWorkshopBtn">Previous</button>
+          <button class="nav-btn secondary" id="nextWorkshopBtn">Next</button>
+          <button class="main-btn" id="checkWorkshopBtn">Check solution</button>
+        </div>
+        <p class="feedback" id="workshopFeedback"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="journal" aria-live="polite">
+    <strong>What I learned:</strong>
+    <ul class="journal-list" id="journalList">
+      <li>Division means sharing into equal groups.</li>
+    </ul>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = {
+      share: document.getElementById('panel-share'),
+      sort: document.getElementById('panel-sort'),
+      lab: document.getElementById('panel-lab'),
+      workshop: document.getElementById('panel-workshop')
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((btn) => btn.classList.remove('active'));
+        tab.classList.add('active');
+        Object.values(panels).forEach((panel) => panel.classList.remove('active'));
+        panels[tab.dataset.tab].classList.add('active');
+      });
+    });
+
+    const journalList = document.getElementById('journalList');
+    const loggedMilestones = new Set();
+
+    function addMilestone(key, text) {
+      if (loggedMilestones.has(key)) return;
+      loggedMilestones.add(key);
+      const li = document.createElement('li');
+      li.textContent = text;
+      journalList.appendChild(li);
+      journalList.scrollTop = journalList.scrollHeight;
+    }
+
+    // Tab 1: What is division?
+    const totalSlider = document.getElementById('totalSlider');
+    const groupsSlider = document.getElementById('groupsSlider');
+    const totalValue = document.getElementById('totalValue');
+    const groupsValue = document.getElementById('groupsValue');
+    const groupsGrid = document.getElementById('groupsGrid');
+    const leftoverBox = document.getElementById('leftoverBox');
+    const leftoverTokens = document.getElementById('leftoverTokens');
+    const shareEquation = document.getElementById('shareEquation');
+    const shareLegend = document.getElementById('shareLegend');
+    const sayAloud = document.getElementById('sayAloud');
+
+    const shareState = {
+      total: Number(totalSlider.value),
+      groups: Number(groupsSlider.value)
+    };
+
+    function renderSharing() {
+      const total = shareState.total;
+      let groups = shareState.groups;
+      const maxGroups = Math.min(10, total);
+      groupsSlider.max = String(maxGroups);
+      if (groups > maxGroups) {
+        groups = maxGroups;
+        shareState.groups = groups;
+        groupsSlider.value = String(groups);
+      }
+
+      const quotient = Math.floor(total / groups);
+      const remainder = total % groups;
+
+      totalValue.textContent = String(total);
+      groupsValue.textContent = String(groups);
+
+      groupsGrid.innerHTML = '';
+      const star = '🍎';
+      for (let i = 0; i < groups; i++) {
+        const box = document.createElement('div');
+        box.className = 'group-box';
+
+        const label = document.createElement('div');
+        label.className = 'group-label';
+        label.textContent = 'Group ' + (i + 1);
+
+        const tokens = document.createElement('div');
+        tokens.className = 'tokens';
+
+        for (let j = 0; j < quotient; j++) {
+          const t = document.createElement('span');
+          t.className = 'token';
+          t.style.animationDelay = (i * 0.02 + j * 0.015).toFixed(3) + 's';
+          t.textContent = star;
+          tokens.appendChild(t);
+        }
+
+        box.appendChild(label);
+        box.appendChild(tokens);
+        groupsGrid.appendChild(box);
+      }
+
+      leftoverTokens.innerHTML = '';
+      if (remainder > 0) {
+        leftoverBox.style.display = 'block';
+        for (let k = 0; k < remainder; k++) {
+          const t = document.createElement('span');
+          t.className = 'token leftover';
+          t.style.animationDelay = (k * 0.03).toFixed(3) + 's';
+          t.textContent = star;
+          leftoverTokens.appendChild(t);
+        }
+      } else {
+        leftoverBox.style.display = 'none';
+      }
+
+      shareEquation.innerHTML =
+        '<span class="term-purple">' + total + '</span> ÷ ' +
+        '<span class="term-teal">' + groups + '</span> = ' +
+        '<span class="term-green">' + quotient + '</span>' +
+        (remainder ? ' R <span class="term-amber">' + remainder + '</span>' : '');
+
+      shareLegend.innerHTML =
+        '<div><strong class="term-purple">Dividend</strong> — the total we start with</div>' +
+        '<div><strong class="term-teal">Divisor</strong> — how many groups</div>' +
+        '<div><strong class="term-green">Quotient</strong> — how many in each group</div>' +
+        (remainder
+          ? '<div><strong class="term-amber">Remainder</strong> — what\'s left over</div>'
+          : '');
+
+      sayAloud.textContent =
+        total + ' divided by ' + groups + ' = ' + quotient +
+        ' with remainder ' + remainder + '. We shared ' + total +
+        ' apples into ' + groups + ' groups of ' + quotient + '.';
+
+      if (remainder === 0) {
+        addMilestone('perfect-' + total + '-' + groups, total + ' ÷ ' + groups + ' = ' + quotient + ' exactly — a perfect division!');
+      }
+    }
+
+    totalSlider.addEventListener('input', () => {
+      shareState.total = Number(totalSlider.value);
+      if (shareState.groups > shareState.total) {
+        shareState.groups = shareState.total;
+        groupsSlider.value = String(shareState.groups);
+      }
+      renderSharing();
+    });
+
+    groupsSlider.addEventListener('input', () => {
+      shareState.groups = Number(groupsSlider.value);
+      renderSharing();
+    });
+
+    renderSharing();
+
+    // Tab 2: Operation sorter
+    const sorterProblems = [
+      {
+        text: '24 chocolates are shared equally among 6 friends. How many does each get?',
+        op: 'division',
+        explanation: 'Shared equally means divide to find each share.',
+        hint: 'Look for words like shared equally or each.'
+      },
+      {
+        text: 'A box has 8 crayons. There are 5 boxes. How many crayons in all?',
+        op: 'multiplication',
+        explanation: 'Equal groups of 8, repeated 5 times, means multiply.',
+        hint: 'Many equal groups often means multiplication.'
+      },
+      {
+        text: 'Priya had 45 stickers. She gave away 18. How many remain?',
+        op: 'subtraction',
+        explanation: 'Gave away means take away from the total.',
+        hint: 'Words like remain, left, gave away suggest subtraction.'
+      },
+      {
+        text: 'Rohan collected 23 stamps and his sister collected 31. How many together?',
+        op: 'addition',
+        explanation: 'Together means add both amounts.',
+        hint: 'Together and in all often mean addition.'
+      },
+      {
+        text: '36 marbles are put equally into 9 bags. How many marbles in each bag?',
+        op: 'division',
+        explanation: 'Equally into bags asks for each share, so divide.',
+        hint: 'Equal sharing uses division.'
+      },
+      {
+        text: 'There are 7 rows of chairs with 4 chairs in each row. How many chairs total?',
+        op: 'multiplication',
+        explanation: 'Rows with equal chairs means repeated addition, or multiplication.',
+        hint: 'Rows of equal size point to multiplication.'
+      },
+      {
+        text: 'A tank had 62 liters of water. 29 liters were used. How many liters are left?',
+        op: 'subtraction',
+        explanation: 'Used means subtract from what was there first.',
+        hint: 'Used, left, and remaining are subtraction clues.'
+      },
+      {
+        text: 'Sana read 14 pages on Monday and 17 pages on Tuesday. How many pages in total?',
+        op: 'addition',
+        explanation: 'Total pages across two days means add.',
+        hint: 'Total from two parts means addition.'
+      },
+      {
+        text: '40 biscuits are shared equally among 8 children. How many biscuits each?',
+        op: 'division',
+        explanation: 'Equal sharing among children means division.',
+        hint: 'Each and equally are division clues here.'
+      },
+      {
+        text: '5 baskets each hold 6 oranges. How many oranges altogether?',
+        op: 'multiplication',
+        explanation: 'Equal groups of oranges means multiply.',
+        hint: 'Each group has same amount, so think multiplication.'
+      }
+    ];
+
+    const sortScore = document.getElementById('sortScore');
+    const problemCard = document.getElementById('problemCard');
+    const problemText = document.getElementById('problemText');
+    const sortFeedback = document.getElementById('sortFeedback');
+    const nextProblemBtn = document.getElementById('nextProblemBtn');
+    const sortSummary = document.getElementById('sortSummary');
+    const opButtons = document.querySelectorAll('.op-btn');
+
+    const sorterState = {
+      index: 0,
+      score: 0,
+      answered: false,
+      firstDivisionCorrectLogged: false
+    };
+
+    function updateSortScore() {
+      sortScore.textContent = 'Score: ' + sorterState.score + ' / ' + sorterProblems.length;
+    }
+
+    function renderSortProblem() {
+      if (sorterState.index >= sorterProblems.length) {
+        problemCard.style.display = 'none';
+        const score = sorterState.score;
+        const stars = score >= 9 ? 3 : score >= 6 ? 2 : 1;
+        const starText = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        sortSummary.className = 'summary show';
+        sortSummary.innerHTML =
+          '<strong>Finished!</strong><br>' +
+          'You scored <strong>' + score + ' / ' + sorterProblems.length + '</strong>.<br>' +
+          '<div class="stars">' + starText + '</div>' +
+          '<button class="main-btn" id="retrySortBtn" style="margin-top:8px;">Try again</button>';
+        const retrySortBtn = document.getElementById('retrySortBtn');
+        retrySortBtn.addEventListener('click', () => {
+          sorterState.index = 0;
+          sorterState.score = 0;
+          sorterState.answered = false;
+          sortSummary.className = 'summary';
+          problemCard.style.display = 'block';
+          renderSortProblem();
+          updateSortScore();
+        });
+        return;
+      }
+
+      const p = sorterProblems[sorterState.index];
+      problemText.textContent = 'Q' + (sorterState.index + 1) + ': ' + p.text;
+      sortFeedback.textContent = '';
+      sortFeedback.className = 'feedback';
+      nextProblemBtn.style.display = 'none';
+      problemCard.classList.remove('correct', 'wrong');
+      sorterState.answered = false;
+      sortSummary.className = 'summary';
+      problemCard.style.display = 'block';
+    }
+
+    opButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (sorterState.answered || sorterState.index >= sorterProblems.length) return;
+
+        const selected = btn.dataset.op;
+        const current = sorterProblems[sorterState.index];
+        if (selected === current.op) {
+          sorterState.answered = true;
+          sorterState.score += 1;
+          updateSortScore();
+          problemCard.classList.add('correct');
+          sortFeedback.textContent = 'Correct! ' + current.explanation;
+          sortFeedback.className = 'feedback good';
+          nextProblemBtn.style.display = 'inline-block';
+
+          if (current.op === 'division' && !sorterState.firstDivisionCorrectLogged) {
+            sorterState.firstDivisionCorrectLogged = true;
+            addMilestone('sort-first-division', 'I can spot division word problems by clues like equal sharing.');
+          }
+        } else {
+          problemCard.classList.remove('wrong');
+          void problemCard.offsetWidth;
+          problemCard.classList.add('wrong');
+          sortFeedback.textContent = 'Not quite. Hint: ' + current.hint;
+          sortFeedback.className = 'feedback bad';
+        }
+      });
+    });
+
+    nextProblemBtn.addEventListener('click', () => {
+      sorterState.index += 1;
+      renderSortProblem();
+    });
+
+    renderSortProblem();
+    updateSortScore();
+
+    // Tab 3: Division Lab
+    const labDividendInput = document.getElementById('labDividend');
+    const labDivisorInput = document.getElementById('labDivisor');
+    const startLabBtn = document.getElementById('startLabBtn');
+    const randomLabBtn = document.getElementById('randomLabBtn');
+    const labEquationBuild = document.getElementById('labEquationBuild');
+    const labFeedback = document.getElementById('labFeedback');
+    const labStreak = document.getElementById('labStreak');
+
+    const s1Divisor = document.getElementById('s1Divisor');
+    const s1Dividend = document.getElementById('s1Dividend');
+    const s1Input = document.getElementById('s1Input');
+    const s1Check = document.getElementById('s1Check');
+    const s1Mark = document.getElementById('s1Mark');
+    const s1Hint = document.getElementById('s1Hint');
+
+    const s2Q = document.getElementById('s2Q');
+    const s2D = document.getElementById('s2D');
+    const s2Input = document.getElementById('s2Input');
+    const s2Check = document.getElementById('s2Check');
+    const s2Mark = document.getElementById('s2Mark');
+    const s2Hint = document.getElementById('s2Hint');
+
+    const s3Dividend = document.getElementById('s3Dividend');
+    const s3Product = document.getElementById('s3Product');
+    const s3Input = document.getElementById('s3Input');
+    const s3Check = document.getElementById('s3Check');
+    const s3Mark = document.getElementById('s3Mark');
+    const s3Hint = document.getElementById('s3Hint');
+
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+
+    const labState = {
+      dividend: 48,
+      divisor: 6,
+      quotient: 8,
+      product: 48,
+      remainder: 0,
+      streak: 0,
+      solved: false
+    };
+
+    function sanitizeLabInputs() {
+      let d1 = Number(labDividendInput.value);
+      let d2 = Number(labDivisorInput.value);
+
+      if (!Number.isFinite(d1)) d1 = 2;
+      if (!Number.isFinite(d2)) d2 = 1;
+
+      d1 = Math.max(2, Math.min(99, Math.floor(d1)));
+      d2 = Math.max(1, Math.min(9, Math.floor(d2)));
+
+      labDividendInput.value = String(d1);
+      labDivisorInput.value = String(d2);
+
+      labState.dividend = d1;
+      labState.divisor = d2;
+      labState.quotient = Math.floor(d1 / d2);
+      labState.product = labState.quotient * d2;
+      labState.remainder = d1 - labState.product;
+      labState.solved = false;
+    }
+
+    function resetLabSteps() {
+      s1Divisor.textContent = String(labState.divisor);
+      s1Dividend.textContent = String(labState.dividend);
+      s2Q.textContent = String(labState.quotient);
+      s2D.textContent = String(labState.divisor);
+      s3Dividend.textContent = String(labState.dividend);
+      s3Product.textContent = String(labState.product);
+
+      [s1Input, s2Input, s3Input].forEach((el) => el.value = '');
+      [s1Mark, s2Mark, s3Mark].forEach((m) => {
+        m.textContent = '';
+        m.className = 'mark';
+      });
+      [s1Hint, s2Hint, s3Hint].forEach((h) => h.textContent = '');
+
+      step1.className = 'step active';
+      step2.className = 'step';
+      step3.className = 'step';
+      labFeedback.textContent = '';
+      labFeedback.className = 'feedback';
+      labEquationBuild.textContent = labState.dividend + ' ÷ ' + labState.divisor + ' = _ R _';
+    }
+
+    function startLabProblem() {
+      sanitizeLabInputs();
+      resetLabSteps();
+    }
+
+    function markResult(markEl, hintEl, ok, goodMessage, badMessage) {
+      markEl.textContent = ok ? '✓' : '✗';
+      markEl.className = 'mark ' + (ok ? 'good' : 'bad');
+      hintEl.textContent = ok ? goodMessage : badMessage;
+    }
+
+    s1Check.addEventListener('click', () => {
+      const ans = Number(s1Input.value);
+      const ok = ans === labState.quotient;
+      markResult(
+        s1Mark,
+        s1Hint,
+        ok,
+        'Great! That is the quotient.',
+        'Try again. Think: ' + labState.divisor + ' × ? should be close to ' + labState.dividend + ' without going over.'
+      );
+
+      if (ok) {
+        step1.classList.add('done');
+        step2.classList.add('active');
+        labEquationBuild.textContent = labState.dividend + ' ÷ ' + labState.divisor + ' = ' + labState.quotient + ' R _';
+      }
+    });
+
+    s2Check.addEventListener('click', () => {
+      if (!step2.classList.contains('active')) return;
+      const ans = Number(s2Input.value);
+      const ok = ans === labState.product;
+      markResult(
+        s2Mark,
+        s2Hint,
+        ok,
+        'Yes! Product is correct.',
+        'Check multiplication: ' + labState.quotient + ' × ' + labState.divisor + ' = ?'
+      );
+
+      if (ok) {
+        step2.classList.add('done');
+        step3.classList.add('active');
+      }
+    });
+
+    s3Check.addEventListener('click', () => {
+      if (!step3.classList.contains('active')) return;
+      const ans = Number(s3Input.value);
+      const ok = ans === labState.remainder;
+      markResult(
+        s3Mark,
+        s3Hint,
+        ok,
+        'Nice! You found the remainder.',
+        'Subtract carefully: ' + labState.dividend + ' − ' + labState.product + ' = ?'
+      );
+
+      if (ok && !labState.solved) {
+        labState.solved = true;
+        step3.classList.add('done');
+        labFeedback.textContent = 'Completed! ' + labState.dividend + ' ÷ ' + labState.divisor + ' = ' + labState.quotient + ' remainder ' + labState.remainder + '.';
+        labFeedback.className = 'feedback good';
+        labEquationBuild.textContent = labState.dividend + ' ÷ ' + labState.divisor + ' = ' + labState.quotient + ' R ' + labState.remainder;
+
+        labState.streak += 1;
+        labStreak.textContent = 'Current streak: ' + labState.streak + ' correct in a row';
+        addMilestone('lab-solved-' + labState.dividend + '-' + labState.divisor, 'I solved ' + labState.dividend + ' ÷ ' + labState.divisor + ' using three clear steps.');
+
+        if (labState.streak >= 3) {
+          addMilestone('lab-streak-3', 'Division expert streak!');
+        }
+      } else if (!ok) {
+        labState.streak = 0;
+        labStreak.textContent = 'Current streak: 0 correct in a row';
+      }
+    });
+
+    startLabBtn.addEventListener('click', startLabProblem);
+
+    randomLabBtn.addEventListener('click', () => {
+      const divisor = Math.floor(Math.random() * 9) + 1;
+      const dividend = Math.floor(Math.random() * 98) + 2;
+      labDividendInput.value = String(dividend);
+      labDivisorInput.value = String(divisor);
+      startLabProblem();
+    });
+
+    startLabProblem();
+
+    // Tab 4: Word Problem Workshop
+    const workshopProblems = [
+      {
+        prompt: '18 pencils are packed equally into 4 pouches. How many pencils in each pouch, and how many left?',
+        dividend: 18,
+        divisor: 4,
+        quotient: 4,
+        remainder: 2,
+        qMeaningOptions: [
+          { v: 'a', t: 'Pencils in each pouch', ok: true },
+          { v: 'b', t: 'Number of pouches', ok: false },
+          { v: 'c', t: 'Pencils left over', ok: false }
+        ],
+        rMeaningOptions: [
+          { v: 'a', t: 'Pencils that did not fit equally', ok: true },
+          { v: 'b', t: 'Total pencils packed', ok: false },
+          { v: 'c', t: 'Number of pouches', ok: false }
+        ],
+        insight: 'Quotient tells each share, remainder tells leftovers that cannot be shared equally.'
+      },
+      {
+        prompt: '27 bananas are shared among 5 monkeys. Find quotient and remainder.',
+        dividend: 27,
+        divisor: 5,
+        quotient: 5,
+        remainder: 2,
+        qMeaningOptions: [
+          { v: 'a', t: 'Bananas each monkey gets', ok: true },
+          { v: 'b', t: 'Total bananas', ok: false },
+          { v: 'c', t: 'Monkey count', ok: false }
+        ],
+        rMeaningOptions: [
+          { v: 'a', t: 'Monkeys with no bananas', ok: false },
+          { v: 'b', t: 'Bananas left after equal sharing', ok: true },
+          { v: 'c', t: 'Bananas each monkey gets', ok: false }
+        ],
+        insight: 'Remainder appears when equal groups cannot use every item.'
+      },
+      {
+        prompt: '35 beads are arranged into 6 bracelets equally. Solve the division.',
+        dividend: 35,
+        divisor: 6,
+        quotient: 5,
+        remainder: 5,
+        qMeaningOptions: [
+          { v: 'a', t: 'Beads in each bracelet', ok: true },
+          { v: 'b', t: 'Bracelets made', ok: false },
+          { v: 'c', t: 'Leftover beads', ok: false }
+        ],
+        rMeaningOptions: [
+          { v: 'a', t: 'Bracelets made', ok: false },
+          { v: 'b', t: 'Beads that cannot complete another equal bracelet', ok: true },
+          { v: 'c', t: 'Total beads', ok: false }
+        ],
+        insight: 'A large remainder still must be less than the divisor.'
+      },
+      {
+        prompt: '42 pages are read over 8 days equally. What is the quotient and remainder?',
+        dividend: 42,
+        divisor: 8,
+        quotient: 5,
+        remainder: 2,
+        qMeaningOptions: [
+          { v: 'a', t: 'Pages read per day', ok: true },
+          { v: 'b', t: 'Days in total', ok: false },
+          { v: 'c', t: 'Total pages', ok: false }
+        ],
+        rMeaningOptions: [
+          { v: 'a', t: 'Extra pages after equal daily reading', ok: true },
+          { v: 'b', t: 'Pages per day', ok: false },
+          { v: 'c', t: 'Days not used', ok: false }
+        ],
+        insight: 'Division can model repeated daily sharing of work.'
+      },
+      {
+        prompt: '64 stickers are placed equally on 9 sheets. Find all division parts.',
+        dividend: 64,
+        divisor: 9,
+        quotient: 7,
+        remainder: 1,
+        qMeaningOptions: [
+          { v: 'a', t: 'Stickers on each sheet', ok: true },
+          { v: 'b', t: 'Stickers left over', ok: false },
+          { v: 'c', t: 'Number of sheets', ok: false }
+        ],
+        rMeaningOptions: [
+          { v: 'a', t: 'Sheets with stickers', ok: false },
+          { v: 'b', t: 'One sticker not shared equally', ok: true },
+          { v: 'c', t: 'Stickers per sheet', ok: false }
+        ],
+        insight: 'When remainder is 1, only one item is left after equal groups.'
+      },
+      {
+        prompt: '73 marbles are shared equally among 8 children. Solve this division story.',
+        dividend: 73,
+        divisor: 8,
+        quotient: 9,
+        remainder: 1,
+        qMeaningOptions: [
+          { v: 'a', t: 'Marbles each child gets', ok: true },
+          { v: 'b', t: 'Children in group', ok: false },
+          { v: 'c', t: 'Marbles left', ok: false }
+        ],
+        rMeaningOptions: [
+          { v: 'a', t: 'Marbles not shared equally', ok: true },
+          { v: 'b', t: 'Children with marbles', ok: false },
+          { v: 'c', t: 'Marbles per child', ok: false }
+        ],
+        insight: 'Even with bigger numbers, division still uses quotient and remainder.'
+      },
+      {
+        prompt: '96 paper clips are packed in boxes of 7. Determine quotient and remainder.',
+        dividend: 96,
+        divisor: 7,
+        quotient: 13,
+        remainder: 5,
+        qMeaningOptions: [
+          { v: 'a', t: 'Full boxes formed', ok: true },
+          { v: 'b', t: 'Paper clips left', ok: false },
+          { v: 'c', t: 'Clips in one box', ok: false }
+        ],
+        rMeaningOptions: [
+          { v: 'a', t: 'Boxes that are full', ok: false },
+          { v: 'b', t: 'Clips left outside full boxes', ok: true },
+          { v: 'c', t: 'Total boxes', ok: false }
+        ],
+        insight: 'Quotient can represent full groups formed, not just each share.'
+      }
+    ];
+
+    const workshopProblem = document.getElementById('workshopProblem');
+    const wDividend = document.getElementById('wDividend');
+    const wDivisor = document.getElementById('wDivisor');
+    const wQuotient = document.getElementById('wQuotient');
+    const wRemainder = document.getElementById('wRemainder');
+    const wQMeaning = document.getElementById('wQMeaning');
+    const wRMeaning = document.getElementById('wRMeaning');
+    const prevWorkshopBtn = document.getElementById('prevWorkshopBtn');
+    const nextWorkshopBtn = document.getElementById('nextWorkshopBtn');
+    const checkWorkshopBtn = document.getElementById('checkWorkshopBtn');
+    const workshopFeedback = document.getElementById('workshopFeedback');
+
+    const workshopState = {
+      index: 0,
+      solvedSet: new Set()
+    };
+
+    function fillSelect(selectEl, options) {
+      selectEl.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Select an option';
+      selectEl.appendChild(placeholder);
+      options.forEach((opt) => {
+        const option = document.createElement('option');
+        option.value = opt.v;
+        option.textContent = opt.t;
+        selectEl.appendChild(option);
+      });
+      selectEl.value = '';
+    }
+
+    function renderWorkshop() {
+      const p = workshopProblems[workshopState.index];
+      workshopProblem.textContent = 'Problem ' + (workshopState.index + 1) + ' of ' + workshopProblems.length + ': ' + p.prompt;
+      [wDividend, wDivisor, wQuotient, wRemainder].forEach((el) => el.value = '');
+      fillSelect(wQMeaning, p.qMeaningOptions);
+      fillSelect(wRMeaning, p.rMeaningOptions);
+      workshopFeedback.textContent = '';
+      workshopFeedback.className = 'feedback';
+      prevWorkshopBtn.disabled = workshopState.index === 0;
+      nextWorkshopBtn.disabled = workshopState.index === workshopProblems.length - 1;
+    }
+
+    function selectedOptionIsCorrect(options, selectedValue) {
+      const found = options.find((o) => o.v === selectedValue);
+      return Boolean(found && found.ok);
+    }
+
+    checkWorkshopBtn.addEventListener('click', () => {
+      const p = workshopProblems[workshopState.index];
+      const answer = {
+        dividend: Number(wDividend.value),
+        divisor: Number(wDivisor.value),
+        quotient: Number(wQuotient.value),
+        remainder: Number(wRemainder.value),
+        qMeaning: wQMeaning.value,
+        rMeaning: wRMeaning.value
+      };
+
+      const numericOk =
+        answer.dividend === p.dividend &&
+        answer.divisor === p.divisor &&
+        answer.quotient === p.quotient &&
+        answer.remainder === p.remainder;
+      const meaningOk =
+        selectedOptionIsCorrect(p.qMeaningOptions, answer.qMeaning) &&
+        selectedOptionIsCorrect(p.rMeaningOptions, answer.rMeaning);
+
+      if (numericOk && meaningOk) {
+        workshopFeedback.textContent = 'Excellent! Full solution is correct.';
+        workshopFeedback.className = 'feedback good';
+
+        if (!workshopState.solvedSet.has(workshopState.index)) {
+          workshopState.solvedSet.add(workshopState.index);
+          addMilestone('workshop-' + workshopState.index, p.insight);
+        }
+      } else {
+        workshopFeedback.textContent = 'Not yet. Recheck dividend/divisor, then match what quotient and remainder mean in the story.';
+        workshopFeedback.className = 'feedback bad';
+      }
+    });
+
+    prevWorkshopBtn.addEventListener('click', () => {
+      if (workshopState.index > 0) {
+        workshopState.index -= 1;
+        renderWorkshop();
+      }
+    });
+
+    nextWorkshopBtn.addEventListener('click', () => {
+      if (workshopState.index < workshopProblems.length - 1) {
+        workshopState.index += 1;
+        renderWorkshop();
+      }
+    });
+
+    renderWorkshop();
+  </script>
+</body>
+</html>

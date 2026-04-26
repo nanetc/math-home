@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 4 Fraction Simulator</title>
+  <style>
+    :root {
+      --bg-sky: #fff7d6;
+      --bg-mint: #e9f9ef;
+      --bg-lavender: #f2ebff;
+      --card: #ffffff;
+      --ink: #2b2b3a;
+      --green: #26a65b;
+      --yellow: #ffd447;
+      --orange: #ff9f43;
+      --purple: #8656d8;
+      --pink: #ff6ba0;
+      --blue: #3e8bff;
+      --good: #1f9d55;
+      --bad: #d64545;
+      --shadow: 0 10px 24px rgba(38, 35, 67, 0.14);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(255, 159, 67, 0.28), transparent 24%),
+        radial-gradient(circle at 92% 20%, rgba(134, 86, 216, 0.2), transparent 22%),
+        radial-gradient(circle at 30% 88%, rgba(38, 166, 91, 0.2), transparent 25%),
+        linear-gradient(150deg, var(--bg-sky), var(--bg-mint) 45%, var(--bg-lavender));
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 120px;
+    }
+
+    .app {
+      width: min(980px, 100%);
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 3px solid rgba(255, 212, 71, 0.5);
+    }
+
+    .header {
+      padding: 18px 18px 8px;
+      background: linear-gradient(90deg, rgba(255, 212, 71, 0.55), rgba(255, 159, 67, 0.45));
+      border-bottom: 2px dashed rgba(67, 40, 8, 0.2);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      letter-spacing: 0.4px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 1rem;
+      color: rgba(43, 43, 58, 0.8);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 14px;
+      background: #f3f6ff;
+      color: #273041;
+      font-size: 1rem;
+      font-weight: 700;
+      min-height: 54px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tab:hover,
+    .tab:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(58, 52, 86, 0.16);
+      outline: none;
+    }
+
+    .tab.active {
+      background: linear-gradient(145deg, var(--purple), #b06cff);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      padding: 18px;
+      animation: fadeSlide 0.32s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 20px rgba(49, 42, 73, 0.12);
+      border: 2px solid rgba(134, 86, 216, 0.18);
+      padding: 16px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin-top: 0;
+    }
+
+    .fraction-display {
+      margin: 10px 0 4px;
+      font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+      font-weight: 900;
+      color: var(--purple);
+      min-height: 48px;
+    }
+
+    .fraction-words {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #4a4a66;
+      min-height: 1.6em;
+    }
+
+    .control-group {
+      margin: 12px 0;
+    }
+
+    .control-group label {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--orange);
+      min-height: 38px;
+      cursor: pointer;
+    }
+
+    .slider-value {
+      display: inline-block;
+      min-width: 36px;
+      text-align: center;
+      padding: 2px 8px;
+      background: #fff6db;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 159, 67, 0.38);
+      margin-left: 6px;
+    }
+
+    .pizza-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 320px;
+    }
+
+    #pizzaSvg {
+      width: min(390px, 88vw);
+      height: auto;
+      touch-action: manipulation;
+    }
+
+    .slice {
+      fill: #fff3cd;
+      stroke: #ffffff;
+      stroke-width: 2;
+      cursor: pointer;
+      transition: fill 0.2s ease, transform 0.2s ease;
+      transform-origin: center;
+    }
+
+    .slice:hover {
+      fill: #ffd68d;
+    }
+
+    .slice.active {
+      fill: var(--orange);
+    }
+
+    .bar-shell {
+      width: 100%;
+      height: 24px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #eceaf7;
+      border: 2px solid rgba(134, 86, 216, 0.2);
+      margin-top: 14px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #ffd447, #ff9f43, #ff7a30);
+      transition: width 0.28s ease;
+    }
+
+    .hint {
+      background: #f6fbff;
+      border-left: 5px solid var(--blue);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 12px;
+      font-size: 0.98rem;
+    }
+
+    .line-wrap {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    #lineSvg {
+      width: min(860px, 100%);
+      height: 220px;
+      display: block;
+      margin-inline: auto;
+      touch-action: none;
+    }
+
+    .tick {
+      stroke: #6f728f;
+      stroke-width: 2;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    .tick.highlight {
+      stroke: var(--pink);
+      stroke-width: 4;
+    }
+
+    .line-main {
+      stroke: #3f4460;
+      stroke-width: 5;
+      stroke-linecap: round;
+    }
+
+    .line-point {
+      fill: #fff;
+      stroke: var(--green);
+      stroke-width: 4;
+      cursor: grab;
+      transition: cx 0.12s linear;
+    }
+
+    .line-point.dragging {
+      cursor: grabbing;
+      fill: #e8fff2;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-top: 8px;
+      background: #f0ebff;
+      border: 1px solid rgba(134, 86, 216, 0.32);
+    }
+
+    .status-tag.lt {
+      background: #fff6d8;
+      border-color: #ffd447;
+    }
+
+    .status-tag.eq {
+      background: #ddf8e7;
+      border-color: var(--green);
+    }
+
+    .status-tag.gt {
+      background: #ffe4d8;
+      border-color: var(--orange);
+    }
+
+    .fruit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      user-select: none;
+    }
+
+    .fruit {
+      min-height: 52px;
+      border-radius: 12px;
+      border: 2px solid rgba(0, 0, 0, 0.05);
+      display: grid;
+      place-items: center;
+      font-size: 1.85rem;
+      background: #f3f5f9;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .fruit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .fruit.active {
+      background: #ffe89e;
+      border-color: #f6af21;
+    }
+
+    .fruit.quiz-picked {
+      background: #dff4ff;
+      border-color: #4da3ff;
+      box-shadow: inset 0 0 0 2px rgba(77, 163, 255, 0.25);
+    }
+
+    .result {
+      min-height: 1.8em;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .result.good {
+      color: var(--good);
+    }
+
+    .result.bad {
+      color: var(--bad);
+    }
+
+    .check-btn {
+      border: 0;
+      border-radius: 14px;
+      min-height: 52px;
+      width: 100%;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      background: linear-gradient(120deg, var(--green), #4cbc6b);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .check-btn:hover,
+    .check-btn:focus-visible {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      outline: none;
+    }
+
+    .journal {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99;
+      border-top: 3px solid rgba(134, 86, 216, 0.32);
+      background: linear-gradient(120deg, rgba(255, 246, 211, 0.97), rgba(233, 249, 239, 0.97));
+      box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.08);
+      padding: 8px 12px;
+    }
+
+    .journal strong {
+      font-size: 1rem;
+    }
+
+    .journal-list {
+      margin: 6px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    .journal-list li {
+      background: #fff;
+      border: 1px solid rgba(134, 86, 216, 0.25);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .tab {
+        min-height: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Fraction simulator for Grade 4 students">
+    <header class="header">
+      <h1 class="title">Fraction Fun Lab</h1>
+      <p class="subtitle">Explore fractions with pizza, number lines, and mangoes.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Modes">
+      <button class="tab active" data-tab="pizza">Pizza / Shape Slicer</button>
+      <button class="tab" data-tab="line">Number Line Explorer</button>
+      <button class="tab" data-tab="collection">Collection Model</button>
+    </nav>
+
+    <section class="panel active" id="panel-pizza">
+      <div class="layout">
+        <div class="card">
+          <h2>Slice The Pizza</h2>
+          <div class="pizza-wrap">
+            <svg id="pizzaSvg" viewBox="0 0 420 420" aria-label="Interactive pizza slices"></svg>
+          </div>
+          <div class="bar-shell" aria-hidden="true">
+            <div class="bar-fill" id="pizzaBar"></div>
+          </div>
+        </div>
+        <aside class="card">
+          <div class="control-group">
+            <label for="pizzaDenominator">How many slices?</label>
+            <input id="pizzaDenominator" type="range" min="2" max="12" value="8" />
+            <span>Denominator: <span class="slider-value" id="pizzaDenValue">8</span></span>
+          </div>
+          <p class="fraction-display" id="pizzaFraction">0/8</p>
+          <p class="fraction-words" id="pizzaWords">zero-eighths</p>
+          <p class="hint">Tap slices to color them in. Colored slices are your numerator.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-line">
+      <div class="layout">
+        <div class="card">
+          <h2>Slide On The Number Line</h2>
+          <div class="line-wrap">
+            <svg id="lineSvg" viewBox="0 0 860 220" aria-label="Interactive number line"></svg>
+          </div>
+        </div>
+        <aside class="card">
+          <div class="control-group">
+            <label for="lineDenominator">Equal parts in each whole</label>
+            <input id="lineDenominator" type="range" min="2" max="10" value="6" />
+            <span>Denominator: <span class="slider-value" id="lineDenValue">6</span></span>
+          </div>
+          <p class="fraction-display" id="lineFraction">0/6</p>
+          <p class="fraction-words" id="lineWords">zero-sixths</p>
+          <div class="status-tag lt" id="lineStatus">less than a whole</div>
+          <p class="hint">Drag the green point. It snaps to the nearest tick.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-collection">
+      <div class="layout">
+        <div class="card">
+          <h2>Mango Collection Model</h2>
+          <div class="fruit-grid" id="fruitGrid" aria-label="Mango collection"></div>
+        </div>
+        <aside class="card">
+          <div class="control-group">
+            <label for="collectionTotal">Total mangoes</label>
+            <input id="collectionTotal" type="range" min="4" max="24" value="12" />
+            <span>Total: <span class="slider-value" id="collectionTotalValue">12</span></span>
+          </div>
+          <div class="control-group">
+            <label for="collectionNumerator">Selected mangoes (numerator)</label>
+            <input id="collectionNumerator" type="range" min="0" max="12" value="5" />
+            <span>Numerator: <span class="slider-value" id="collectionNumValue">5</span></span>
+          </div>
+          <p class="fraction-display" id="collectionFraction">5/12</p>
+          <p class="fraction-words" id="collectionSentence">5 out of 12 mangoes = 5/12</p>
+          <button class="check-btn" id="quizBtn">Check my understanding</button>
+          <p class="result" id="quizResult"></p>
+          <p class="hint" id="quizPrompt">Press the button for a mango challenge.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="journal" aria-live="polite">
+    <strong>What I learned:</strong>
+    <ul class="journal-list" id="journalList">
+      <li>Fractions show equal parts of a whole.</li>
+    </ul>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = {
+      pizza: document.getElementById('panel-pizza'),
+      line: document.getElementById('panel-line'),
+      collection: document.getElementById('panel-collection')
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        Object.values(panels).forEach((panel) => panel.classList.remove('active'));
+        panels[tab.dataset.tab].classList.add('active');
+      });
+    });
+
+    const achievedMilestones = new Set();
+    const journalList = document.getElementById('journalList');
+
+    function addJournalMilestone(key, text) {
+      if (achievedMilestones.has(key)) {
+        return;
+      }
+      achievedMilestones.add(key);
+      const item = document.createElement('li');
+      item.textContent = text;
+      journalList.appendChild(item);
+      journalList.scrollTop = journalList.scrollHeight;
+    }
+
+    const numberWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four'];
+    const denominatorWordMap = {
+      2: 'half',
+      3: 'third',
+      4: 'fourth',
+      5: 'fifth',
+      6: 'sixth',
+      7: 'seventh',
+      8: 'eighth',
+      9: 'ninth',
+      10: 'tenth',
+      11: 'eleventh',
+      12: 'twelfth'
+    };
+
+    function toWordsFraction(numerator, denominator) {
+      const numWord = numberWords[numerator] || String(numerator);
+      const base = denominatorWordMap[denominator] || (String(denominator) + 'th');
+      if (numerator === 1) {
+        return numWord + '-' + base;
+      }
+      return numWord + '-' + base + 's';
+    }
+
+    function gcd(a, b) {
+      let x = Math.abs(a);
+      let y = Math.abs(b);
+      while (y) {
+        [x, y] = [y, x % y];
+      }
+      return x || 1;
+    }
+
+    function formatMixedNumerical(n, d) {
+      if (n === 0) return '0/' + d;
+      const whole = Math.floor(n / d);
+      const rem = n % d;
+      const unicodeFractions = {
+        '1/2': '½',
+        '1/3': '⅓',
+        '2/3': '⅔',
+        '1/4': '¼',
+        '3/4': '¾',
+        '1/5': '⅕',
+        '2/5': '⅖',
+        '3/5': '⅗',
+        '4/5': '⅘',
+        '1/6': '⅙',
+        '5/6': '⅚',
+        '1/8': '⅛',
+        '3/8': '⅜',
+        '5/8': '⅝',
+        '7/8': '⅞'
+      };
+
+      if (rem === 0) {
+        return String(whole);
+      }
+
+      if (whole === 0) {
+        return rem + '/' + d;
+      }
+
+      const reducedDivisor = gcd(rem, d);
+      const reducedRem = rem / reducedDivisor;
+      const reducedDen = d / reducedDivisor;
+      const compact = unicodeFractions[reducedRem + '/' + reducedDen];
+      if (compact) {
+        return whole + compact;
+      }
+
+      return whole + ' ' + rem + '/' + d;
+    }
+
+    // Pizza / Shape slicer mode
+    const pizzaSvg = document.getElementById('pizzaSvg');
+    const pizzaDenominator = document.getElementById('pizzaDenominator');
+    const pizzaDenValue = document.getElementById('pizzaDenValue');
+    const pizzaFraction = document.getElementById('pizzaFraction');
+    const pizzaWords = document.getElementById('pizzaWords');
+    const pizzaBar = document.getElementById('pizzaBar');
+
+    const pizzaState = {
+      denominator: Number(pizzaDenominator.value),
+      shaded: new Set()
+    };
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function wedgePath(cx, cy, r, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, r, endAngle);
+      const end = polarToCartesian(cx, cy, r, startAngle);
+      const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+      return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x} ${end.y} Z`;
+    }
+
+    function renderPizza() {
+      pizzaSvg.innerHTML = '';
+      const d = pizzaState.denominator;
+      const angleStep = 360 / d;
+      const cx = 210;
+      const cy = 210;
+      const r = 180;
+
+      for (let i = 0; i < d; i++) {
+        const start = i * angleStep;
+        const end = start + angleStep;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', wedgePath(cx, cy, r, start, end));
+        path.setAttribute('class', 'slice' + (pizzaState.shaded.has(i) ? ' active' : ''));
+        path.setAttribute('data-idx', i);
+        path.addEventListener('click', () => {
+          if (pizzaState.shaded.has(i)) {
+            pizzaState.shaded.delete(i);
+          } else {
+            pizzaState.shaded.add(i);
+          }
+          updatePizzaVisuals();
+          renderPizza();
+        });
+        pizzaSvg.appendChild(path);
+      }
+
+      const crust = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      crust.setAttribute('cx', cx);
+      crust.setAttribute('cy', cy);
+      crust.setAttribute('r', r);
+      crust.setAttribute('fill', 'none');
+      crust.setAttribute('stroke', '#f39c12');
+      crust.setAttribute('stroke-width', '6');
+      crust.setAttribute('pointer-events', 'none');
+      pizzaSvg.appendChild(crust);
+    }
+
+    function updatePizzaVisuals() {
+      const numerator = pizzaState.shaded.size;
+      const denominator = pizzaState.denominator;
+      const proportion = denominator > 0 ? numerator / denominator : 0;
+
+      pizzaDenValue.textContent = String(denominator);
+      pizzaFraction.textContent = numerator + '/' + denominator;
+      pizzaWords.textContent = toWordsFraction(numerator, denominator);
+      pizzaBar.style.width = (proportion * 100).toFixed(2) + '%';
+
+      if (numerator === denominator && denominator > 0) {
+        addJournalMilestone('pizza-whole-' + denominator, numerator + '/' + denominator + ' = 1 whole!');
+      }
+      if (numerator === 0) {
+        addJournalMilestone('pizza-zero', '0 means no slices are shaded yet.');
+      }
+    }
+
+    pizzaDenominator.addEventListener('input', () => {
+      pizzaState.denominator = Number(pizzaDenominator.value);
+      pizzaState.shaded.clear();
+      renderPizza();
+      updatePizzaVisuals();
+    });
+
+    renderPizza();
+    updatePizzaVisuals();
+
+    // Number line mode
+    const lineSvg = document.getElementById('lineSvg');
+    const lineDenominator = document.getElementById('lineDenominator');
+    const lineDenValue = document.getElementById('lineDenValue');
+    const lineFraction = document.getElementById('lineFraction');
+    const lineWords = document.getElementById('lineWords');
+    const lineStatus = document.getElementById('lineStatus');
+
+    const lineState = {
+      denominator: Number(lineDenominator.value),
+      tickIndex: 0,
+      ticks: [],
+      point: null,
+      drag: false,
+      layout: {
+        xMin: 70,
+        xMax: 790,
+        y: 120
+      }
+    };
+
+    function drawNumberLine() {
+      lineSvg.innerHTML = '';
+      lineState.ticks = [];
+      const d = lineState.denominator;
+      const totalSteps = d * 2;
+      const { xMin, xMax, y } = lineState.layout;
+      const step = (xMax - xMin) / totalSteps;
+
+      const base = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      base.setAttribute('x1', xMin);
+      base.setAttribute('y1', y);
+      base.setAttribute('x2', xMax);
+      base.setAttribute('y2', y);
+      base.setAttribute('class', 'line-main');
+      lineSvg.appendChild(base);
+
+      for (let i = 0; i <= totalSteps; i++) {
+        const x = xMin + i * step;
+        const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        tick.setAttribute('x1', x);
+        tick.setAttribute('x2', x);
+        tick.setAttribute('y1', y - (i % d === 0 ? 34 : 22));
+        tick.setAttribute('y2', y + 22);
+        tick.setAttribute('class', 'tick');
+        lineSvg.appendChild(tick);
+        lineState.ticks.push(tick);
+
+        if (i % d === 0) {
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', x);
+          label.setAttribute('y', y + 54);
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('font-size', '24');
+          label.setAttribute('font-weight', '700');
+          label.setAttribute('fill', '#30344a');
+          label.textContent = String(i / d);
+          lineSvg.appendChild(label);
+        }
+      }
+
+      const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      point.setAttribute('cx', xMin + lineState.tickIndex * step);
+      point.setAttribute('cy', y);
+      point.setAttribute('r', 16);
+      point.setAttribute('class', 'line-point');
+      lineSvg.appendChild(point);
+      lineState.point = point;
+
+      const pointerLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      pointerLabel.setAttribute('id', 'pointerLabel');
+      pointerLabel.setAttribute('x', xMin + lineState.tickIndex * step);
+      pointerLabel.setAttribute('y', y - 40);
+      pointerLabel.setAttribute('text-anchor', 'middle');
+      pointerLabel.setAttribute('font-size', '20');
+      pointerLabel.setAttribute('font-weight', '900');
+      pointerLabel.setAttribute('fill', '#8656d8');
+      lineSvg.appendChild(pointerLabel);
+
+      const updateFromClientX = (clientX) => {
+        const rect = lineSvg.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * 860;
+        const clamped = Math.max(lineState.layout.xMin, Math.min(lineState.layout.xMax, x));
+        const rawIndex = (clamped - lineState.layout.xMin) / step;
+        lineState.tickIndex = Math.round(rawIndex);
+        updateNumberLineVisuals();
+      };
+
+      point.addEventListener('pointerdown', (event) => {
+        lineState.drag = true;
+        point.classList.add('dragging');
+        point.setPointerCapture(event.pointerId);
+      });
+
+      point.addEventListener('pointermove', (event) => {
+        if (!lineState.drag) return;
+        updateFromClientX(event.clientX);
+      });
+
+      point.addEventListener('pointerup', (event) => {
+        lineState.drag = false;
+        point.classList.remove('dragging');
+        point.releasePointerCapture(event.pointerId);
+      });
+
+      lineSvg.addEventListener('pointerdown', (event) => {
+        if (event.target === point) return;
+        updateFromClientX(event.clientX);
+      });
+
+      updateNumberLineVisuals();
+    }
+
+    function updateNumberLineVisuals() {
+      const d = lineState.denominator;
+      const totalSteps = d * 2;
+      const { xMin, xMax, y } = lineState.layout;
+      const step = (xMax - xMin) / totalSteps;
+      const idx = Math.max(0, Math.min(totalSteps, lineState.tickIndex));
+
+      lineState.ticks.forEach((tick, i) => {
+        tick.classList.toggle('highlight', i === idx);
+      });
+
+      const x = xMin + idx * step;
+      lineState.point.setAttribute('cx', x);
+      const pointerLabel = document.getElementById('pointerLabel');
+      pointerLabel.setAttribute('x', x);
+
+      const numerator = idx;
+      lineDenValue.textContent = String(d);
+      const label = formatMixedNumerical(numerator, d);
+      lineFraction.textContent = label;
+      lineWords.textContent = toWordsFraction(numerator % d, d) + (numerator >= d ? ' (' + Math.floor(numerator / d) + ' whole' + (Math.floor(numerator / d) > 1 ? 's' : '') + ')' : '');
+      pointerLabel.textContent = label;
+
+      if (numerator < d) {
+        lineStatus.textContent = 'less than a whole';
+        lineStatus.className = 'status-tag lt';
+      } else if (numerator === d) {
+        lineStatus.textContent = 'exactly one whole';
+        lineStatus.className = 'status-tag eq';
+        addJournalMilestone('line-one', 'On the number line, ' + d + '/' + d + ' sits at 1 whole.');
+      } else {
+        lineStatus.textContent = 'more than one whole';
+        lineStatus.className = 'status-tag gt';
+        addJournalMilestone('line-over-one-' + d, 'Fractions can be greater than 1, like ' + numerator + '/' + d + '.');
+      }
+
+      if (numerator === totalSteps) {
+        addJournalMilestone('line-two-' + d, 'You reached 2 wholes on the number line.');
+      }
+    }
+
+    lineDenominator.addEventListener('input', () => {
+      lineState.denominator = Number(lineDenominator.value);
+      lineState.tickIndex = 0;
+      drawNumberLine();
+    });
+
+    drawNumberLine();
+
+    // Collection mode
+    const fruitGrid = document.getElementById('fruitGrid');
+    const collectionTotal = document.getElementById('collectionTotal');
+    const collectionNumerator = document.getElementById('collectionNumerator');
+    const collectionTotalValue = document.getElementById('collectionTotalValue');
+    const collectionNumValue = document.getElementById('collectionNumValue');
+    const collectionFraction = document.getElementById('collectionFraction');
+    const collectionSentence = document.getElementById('collectionSentence');
+    const quizBtn = document.getElementById('quizBtn');
+    const quizPrompt = document.getElementById('quizPrompt');
+    const quizResult = document.getElementById('quizResult');
+
+    const collectionState = {
+      total: Number(collectionTotal.value),
+      numerator: Number(collectionNumerator.value),
+      quizActive: false,
+      quizTarget: null,
+      picked: new Set()
+    };
+
+    function clampCollection() {
+      collectionNumerator.max = String(collectionState.total);
+      if (collectionState.numerator > collectionState.total) {
+        collectionState.numerator = collectionState.total;
+      }
+      collectionNumerator.value = String(collectionState.numerator);
+    }
+
+    function renderCollection() {
+      fruitGrid.innerHTML = '';
+      for (let i = 0; i < collectionState.total; i++) {
+        const fruit = document.createElement('button');
+        fruit.type = 'button';
+        fruit.className = 'fruit';
+        fruit.textContent = '🥭';
+        fruit.setAttribute('aria-label', 'Mango ' + (i + 1));
+
+        const isActive = !collectionState.quizActive && i < collectionState.numerator;
+        if (isActive) {
+          fruit.classList.add('active');
+        }
+
+        if (collectionState.quizActive && collectionState.picked.has(i)) {
+          fruit.classList.add('quiz-picked');
+        }
+
+        fruit.addEventListener('click', () => {
+          if (!collectionState.quizActive) {
+            return;
+          }
+          if (collectionState.picked.has(i)) {
+            collectionState.picked.delete(i);
+          } else {
+            collectionState.picked.add(i);
+          }
+          renderCollection();
+          evaluateQuiz();
+        });
+
+        fruitGrid.appendChild(fruit);
+      }
+    }
+
+    function updateCollectionLabels() {
+      collectionTotalValue.textContent = String(collectionState.total);
+      collectionNumValue.textContent = String(collectionState.numerator);
+      collectionFraction.textContent = collectionState.numerator + '/' + collectionState.total;
+      collectionSentence.textContent = collectionState.numerator + ' out of ' + collectionState.total + ' mangoes = ' + collectionState.numerator + '/' + collectionState.total;
+
+      if (!collectionState.quizActive) {
+        quizResult.textContent = '';
+        quizResult.className = 'result';
+      }
+
+      if (collectionState.numerator === collectionState.total) {
+        addJournalMilestone('collection-whole-' + collectionState.total, collectionState.total + '/' + collectionState.total + ' means every mango is selected.');
+      }
+    }
+
+    function evaluateQuiz() {
+      const count = collectionState.picked.size;
+      const target = collectionState.quizTarget;
+      if (!collectionState.quizActive || target === null) return;
+
+      if (count === target) {
+        quizResult.textContent = 'Correct! You picked ' + target + ' mangoes. Great job!';
+        quizResult.className = 'result good';
+        addJournalMilestone('quiz-correct-' + target + '-of-' + collectionState.total, 'I can match a fraction to a collection: ' + target + '/' + collectionState.total + '.');
+      } else if (count > target) {
+        quizResult.textContent = 'A little too many. Try removing a few mangoes.';
+        quizResult.className = 'result bad';
+      } else {
+        quizResult.textContent = 'You picked ' + count + '. Keep going!';
+        quizResult.className = 'result';
+      }
+    }
+
+    function startQuiz() {
+      collectionState.quizActive = true;
+      collectionState.picked.clear();
+      collectionState.quizTarget = Math.floor(Math.random() * collectionState.total) + 1;
+      quizPrompt.textContent = 'Challenge: Click exactly ' + collectionState.quizTarget + ' out of ' + collectionState.total + ' mangoes.';
+      quizResult.textContent = 'Start clicking mangoes now.';
+      quizResult.className = 'result';
+      quizBtn.textContent = 'New challenge';
+      renderCollection();
+    }
+
+    collectionTotal.addEventListener('input', () => {
+      collectionState.total = Number(collectionTotal.value);
+      clampCollection();
+      collectionState.quizActive = false;
+      quizBtn.textContent = 'Check my understanding';
+      quizPrompt.textContent = 'Press the button for a mango challenge.';
+      collectionState.picked.clear();
+      renderCollection();
+      updateCollectionLabels();
+    });
+
+    collectionNumerator.addEventListener('input', () => {
+      collectionState.numerator = Number(collectionNumerator.value);
+      collectionState.quizActive = false;
+      quizBtn.textContent = 'Check my understanding';
+      quizPrompt.textContent = 'Press the button for a mango challenge.';
+      collectionState.picked.clear();
+      renderCollection();
+      updateCollectionLabels();
+    });
+
+    quizBtn.addEventListener('click', startQuiz);
+
+    clampCollection();
+    renderCollection();
+    updateCollectionLabels();
+  </script>
+</body>
+</html>
